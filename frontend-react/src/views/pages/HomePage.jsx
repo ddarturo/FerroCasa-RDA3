@@ -9,13 +9,16 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="hero-banner">
+      <section
+        className="hero-banner py-5 border-bottom"
+        style={{ background: 'linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%)' }}
+      >
         <div className="container">
           <div className="row align-items-center g-4">
             <div className="col-lg-6">
-              <span className="hero-badge">Ferretería Industrial &amp; Construcción</span>
-              <h1>Herramientas y Materiales con Calidad Profesional</h1>
-              <p className="lead text-white-50 mb-4">
+              <span className="eyebrow d-inline-block mb-2">Ferretería Industrial &amp; Construcción</span>
+              <h1 className="text-navy">Herramientas y Materiales con Calidad Profesional</h1>
+              <p className="lead text-secondary mb-4">
                 Catálogo conectado en tiempo real con nuestro centro de distribución, venta fraccionada a granel y despacho en todo el Ecuador.
               </p>
               <div className="d-flex flex-wrap gap-3">
@@ -23,7 +26,7 @@ export default function HomePage() {
                   <i className="bi bi-grid-fill me-2" aria-hidden="true" />
                   Explorar Catálogo
                 </Link>
-                <Link to="/nosotros" className="btn btn-outline-light btn-lg">
+                <Link to="/nosotros" className="btn btn-outline-navy btn-lg">
                   <i className="bi bi-shop me-2" aria-hidden="true" />
                   Nuestras Tiendas
                 </Link>
