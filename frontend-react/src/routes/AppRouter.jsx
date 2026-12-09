@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { MainLayout } from '../views/layouts/MainLayout.jsx';
 import { ProtectedRoute } from '../views/components/ProtectedRoute.jsx';
 
@@ -16,6 +16,7 @@ const AboutStoresPage = lazy(() => import('../views/pages/AboutStoresPage.jsx'))
 const ContactPage = lazy(() => import('../views/pages/ContactPage.jsx'));
 const AdminDashboardPage = lazy(() => import('../views/pages/AdminDashboardPage.jsx'));
 const AdminEntityPage = lazy(() => import('../views/pages/AdminEntityPage.jsx'));
+const NotFoundPage = lazy(() => import('../views/pages/NotFoundPage.jsx'));
 
 function PageFallback() {
   return (
@@ -83,7 +84,7 @@ export function AppRouter() {
             }
           />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </MainLayout>

@@ -19,12 +19,12 @@ class ProductoModel {
       precioVenta: parseFloat(pr.prp_precio_venta),
       precioAnterior: pr.prp_precio_anterior ? parseFloat(pr.prp_precio_anterior) : null,
       factorConversion: parseFloat(pr.prp_factor_conversion || 1),
-      permiteFraccion: pr.prp_permite_fraccion === 'S' || p.prd_es_granel === 'S',
+      permiteFraccion: pr.prp_permite_fraccion === 'S',
       ventaMinima: parseFloat(pr.prp_venta_minima || 1),
     }));
     const presentacionPrincipal = presentaciones[0] || null;
     const esGranel = p.prd_es_granel === 'S';
-    const permiteFraccion = Boolean(presentacionPrincipal?.permiteFraccion || esGranel);
+    const permiteFraccion = presentacionPrincipal ? presentacionPrincipal.permiteFraccion : esGranel;
     const ventaMinima = presentacionPrincipal
       ? presentacionPrincipal.ventaMinima
       : permiteFraccion
@@ -410,13 +410,16 @@ class ProductoModel {
 
     const codigo = existing.codigo;
 
-    // Verificar si tiene detalles de factura o kardex asociados (integridad referencial)
-    const refs = await prisma.detalle_factura.count({
-      where: { presentacion_producto: { prd_codigo: codigo } },
-    });
+    // Verificar si tiene facturas, órdenes de compra, lotes o kardex (integridad referencial ERP)
+    const [facRefs, ocRefs, lotRefs, krdRefs] = await Promise.all([
+      prisma.detalle_factura.count({ where: { presentacion_producto: { prd_codigo: codigo } } }),
+      prisma.prod_ordencompra.count({ where: { prd_codigo: codigo } }),
+      prisma.lote_entrada.count({ where: { prd_codigo: codigo } }),
+      prisma.kardex.count({ where: { prd_codigo: codigo } }),
+    ]);
 
-    if (refs > 0) {
-      // Desactivación lógica para preservar integridad de facturas históricas
+    if (facRefs + ocRefs + lotRefs + krdRefs > 0) {
+      // Desactivación lógica para preservar trazabilidad histórica (facturas, OC, lotes y kardex)
       await prisma.producto.update({
         where: { prd_codigo: codigo },
         data: { prd_estado: 'I' },
@@ -425,7 +428,7 @@ class ProductoModel {
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.kardex.deleteMany({ where: { prd_codigo: codigo } });
+      await tx.prove_prod.deleteMany({ where: { prd_codigo: codigo } });
       await tx.prod_bodga.deleteMany({ where: { prd_codigo: codigo } });
       await tx.presentacion_producto.deleteMany({ where: { prd_codigo: codigo } });
       await tx.especificacion_producto.deleteMany({ where: { prd_codigo: codigo } });

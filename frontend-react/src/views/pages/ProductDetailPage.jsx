@@ -226,7 +226,6 @@ export default function ProductDetailPage() {
                     min={minQty}
                     max={Math.max(minQty, effectiveMaxStock)}
                     step={allowsFraction ? '0.01' : '1'}
-                    readOnly={!allowsFraction}
                     onChange={(e) => setQuantity(e.target.value)}
                     onBlur={validateAndReadQty}
                     aria-label={`Cantidad a comprar en ${unitLabel}`}

@@ -132,8 +132,7 @@ class PedidoModel {
           throw err;
         }
 
-        const allowsFraction =
-          producto.prd_es_granel === 'S' || presentacion.prp_permite_fraccion === 'S';
+        const allowsFraction = presentacion.prp_permite_fraccion === 'S';
         if (!allowsFraction && !Number.isInteger(qty)) {
           const err = new Error(
             `El producto '${producto.prd_nombre}' se vende por unidades enteras.`

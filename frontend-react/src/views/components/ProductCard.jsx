@@ -1,10 +1,37 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { computeMaxPresentationStock } from '../../models/cart.model.js';
 
 export function ProductCard({ product, onAddCart, colClass = 'col-12 col-sm-6 col-lg-3', showSpecsBtn = false }) {
-  const unitLabel = product.unmCodigo || product.unidad || 'und';
-  const allowsFraction = Boolean(product.permiteFraccion || product.esGranel);
-  const minQty = Number(product.ventaMinima || (allowsFraction ? 0.25 : 1));
-  const outOfStock = product.stock <= 0;
+  const presentations = product.presentaciones || [];
+  const [selectedCode, setSelectedCode] = useState(
+    () => product.presentacionCodigo || presentations[0]?.codigo || ''
+  );
+
+  const activePres = presentations.find((pr) => pr.codigo === selectedCode) || presentations[0] || null;
+  const unitLabel = activePres?.unmCodigo || product.unmCodigo || product.unidad || 'und';
+  const allowsFraction = Boolean(
+    activePres ? activePres.permiteFraccion : product.permiteFraccion || product.esGranel
+  );
+  const minQty = Number(activePres?.ventaMinima || product.ventaMinima || (allowsFraction ? 0.25 : 1));
+  const price = activePres ? Number(activePres.precioVenta) : Number(product.precio);
+  const oldPrice = activePres ? activePres.precioAnterior : product.precioAnterior;
+  const factor = Number(activePres?.factorConversion) > 0 ? Number(activePres.factorConversion) : 1;
+  const effectiveStock = computeMaxPresentationStock(product.stock, factor, allowsFraction);
+  const outOfStock = effectiveStock <= 0;
+
+  const handleAdd = () => {
+    onAddCart({
+      ...product,
+      precio: price,
+      unmCodigo: unitLabel,
+      permiteFraccion: allowsFraction,
+      ventaMinima: minQty,
+      factorConversion: factor,
+      presentacionCodigo: activePres?.codigo || product.presentacionCodigo || null,
+      presentacionDescripcion: activePres?.descripcion || null,
+    });
+  };
 
   return (
     <div className={colClass}>
@@ -39,18 +66,39 @@ export function ProductCard({ product, onAddCart, colClass = 'col-12 col-sm-6 co
               className={`bi ${outOfStock ? 'bi-x-circle-fill' : 'bi-check-circle-fill'}`}
               aria-hidden="true"
             />{' '}
-            {outOfStock ? 'Agotado' : `Stock: ${product.stock} ${unitLabel}`}
+            {outOfStock ? 'Agotado' : `Stock: ${effectiveStock} ${unitLabel}`}
             {!outOfStock && allowsFraction && (
               <span className="text-navy"> · Mín: {minQty} {unitLabel}</span>
             )}
           </div>
+
+          {presentations.length > 1 && (
+            <div className="mb-2">
+              <label htmlFor={`cardPres_${product.codigo}`} className="visually-hidden">
+                Presentación para {product.nombre}
+              </label>
+              <select
+                id={`cardPres_${product.codigo}`}
+                className="form-select form-select-sm"
+                value={activePres?.codigo || ''}
+                onChange={(e) => setSelectedCode(e.target.value)}
+              >
+                {presentations.map((pr) => (
+                  <option key={pr.codigo} value={pr.codigo}>
+                    {pr.descripcion} ({pr.unmCodigo}) — ${Number(pr.precioVenta).toFixed(2)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="product-pricing">
             <div>
-              <span className="current-price">${Number(product.precio).toFixed(2)}</span>
+              <span className="current-price">${price.toFixed(2)}</span>
               <small className="text-muted">/{unitLabel}</small>
-              {product.precioAnterior && (
+              {oldPrice && (
                 <span className="original-price ms-1">
-                  ${Number(product.precioAnterior).toFixed(2)}
+                  ${Number(oldPrice).toFixed(2)}
                 </span>
               )}
             </div>
@@ -61,7 +109,7 @@ export function ProductCard({ product, onAddCart, colClass = 'col-12 col-sm-6 co
               className="btn btn-coral add-cart-btn"
               disabled={outOfStock}
               aria-label={`Añadir ${product.nombre} al carrito`}
-              onClick={() => onAddCart(product)}
+              onClick={handleAdd}
             >
               <i className="bi bi-cart-plus me-1" aria-hidden="true" />
               {outOfStock ? 'Sin Stock' : 'Añadir al Carrito'}

@@ -105,4 +105,13 @@ describe('CartModel (Fracciones, Mínimos, Cupones e IVA 15%)', () => {
     expect(itemsAfterUpdate.find((i) => i.presentacionCodigo === 'PRP-CON-004').quantity).toBe(0.5);
     expect(itemsAfterUpdate.find((i) => i.presentacionCodigo === 'PRP-CON004-S25').quantity).toBe(2);
   });
+
+  it('no aplica descuento de FERRO10 si el subtotal es menor a $20.00', () => {
+    CartModel.addItem(GRANEL_PRODUCT, 1); // $4.50
+    CartModel.applyCoupon('FERRO10');
+    const totals = CartModel.getTotals('DOMICILIO');
+    expect(totals.couponBelowMin).toBe(true);
+    expect(totals.couponMinAmount).toBe(20);
+    expect(totals.discount).toBe(0);
+  });
 });

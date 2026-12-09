@@ -306,6 +306,16 @@ export default function AdminEntityPage() {
                       );
                     })}
                   </div>
+                  {meta.key === 'presentacion_producto' && (
+                    <div className="alert alert-info mt-3 mb-0 small" role="note">
+                      <i className="bi bi-info-circle-fill me-2" aria-hidden="true" />
+                      <strong>Regla de Factor de Conversión:</strong> indica a cuántas unidades base de bodega
+                      del producto equivale <strong>1 unidad</strong> de esta presentación (el inventario se
+                      descuenta como <code>cantidad × factor</code>). Ejemplo: si bodega guarda en <code>KG</code>,
+                      1 KG = <code>1</code>, 1 LB = <code>0.4536</code>, Saco 25kg = <code>25</code>, 1 Clavo
+                      (10g) = <code>0.01</code>.
+                    </div>
+                  )}
                   {modalError && (
                     <div className="alert alert-danger mt-3 mb-0 small" role="alert">
                       {modalError}

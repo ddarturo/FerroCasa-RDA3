@@ -21,9 +21,22 @@ export const ProductModel = {
     if (sort && sort !== 'default') params.set('sort', sort);
 
     const res = await apiRequest(`/productos?${params.toString()}`);
+    const rawPag = res.pagination || {};
+    const currentPage = Number(rawPag.currentPage ?? rawPag.page ?? page);
+    const itemsPerPage = Number(rawPag.itemsPerPage ?? rawPag.limit ?? limit);
+    const totalItems = Number(rawPag.totalItems ?? rawPag.total ?? (res.data?.length || 0));
+    const totalPages = Number(
+      rawPag.totalPages ?? Math.max(1, Math.ceil(totalItems / Math.max(1, itemsPerPage)))
+    );
+
     return {
       items: res.data || [],
-      pagination: res.pagination || { page: 1, limit, total: 0, totalPages: 1 },
+      pagination: {
+        page: currentPage,
+        limit: itemsPerPage,
+        total: totalItems,
+        totalPages,
+      },
     };
   },
 

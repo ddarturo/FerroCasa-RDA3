@@ -180,13 +180,24 @@ export const CartModel = {
 
   applyCoupon(code) {
     const clean = String(code || '').trim().toUpperCase();
-    if (clean === 'FERRO10' || clean === 'DESCUENTO10') {
-      const coupon = { code: clean, percentage: 0.1, valid: true, description: '10% de Descuento' };
+    if (clean === 'FERRO10') {
+      const coupon = {
+        code: clean,
+        percentage: 0.1,
+        minAmount: 20,
+        valid: true,
+        description: '10% de Descuento (compra mín. $20)',
+      };
+      localStorage.setItem(COUPON_KEY, JSON.stringify(coupon));
+      return { success: true, coupon, message: 'Cupón FERRO10 aplicado (compra mínima $20.00).' };
+    }
+    if (clean === 'DESCUENTO10') {
+      const coupon = { code: clean, percentage: 0.1, minAmount: 0, valid: true, description: '10% de Descuento' };
       localStorage.setItem(COUPON_KEY, JSON.stringify(coupon));
       return { success: true, coupon, message: 'Cupón del 10% aplicado exitosamente.' };
     }
     if (clean === 'ENVIOGRATIS') {
-      const coupon = { code: clean, percentage: 0.05, valid: true, description: '5% + Envío Gratis' };
+      const coupon = { code: clean, percentage: 0.05, minAmount: 0, valid: true, description: '5% + Envío Gratis' };
       localStorage.setItem(COUPON_KEY, JSON.stringify(coupon));
       return { success: true, coupon, message: 'Cupón ENVIOGRATIS aplicado.' };
     }
@@ -199,14 +210,17 @@ export const CartModel = {
 
   getTotals(deliveryType = 'DOMICILIO', items = this.getItems(), coupon = this.getAppliedCoupon()) {
     const subtotal = items.reduce((sum, item) => sum + Number(item.precio) * Number(item.quantity), 0);
-    const discount = coupon && coupon.valid ? subtotal * coupon.percentage : 0;
+    const minReq = Number(coupon?.minAmount || 0);
+    const couponEligible = Boolean(coupon && coupon.valid && subtotal + 1e-9 >= minReq);
+    const couponBelowMin = Boolean(coupon && coupon.valid && minReq > 0 && subtotal + 1e-9 < minReq);
+    const discount = couponEligible ? subtotal * coupon.percentage : 0;
     const taxable = Math.max(0, subtotal - discount);
     const iva = taxable * 0.15;
     const shipping =
       deliveryType === 'RETIRO_TIENDA' ||
       taxable >= 50 ||
       taxable === 0 ||
-      coupon?.code === 'ENVIOGRATIS'
+      (couponEligible && coupon?.code === 'ENVIOGRATIS')
         ? 0
         : 5.0;
     const total = taxable + iva + shipping;
@@ -218,6 +232,8 @@ export const CartModel = {
       shipping: Number(shipping.toFixed(2)),
       total: Number(total.toFixed(2)),
       itemCount: this.getTotalCount(items),
+      couponBelowMin,
+      couponMinAmount: minReq,
     };
   },
 

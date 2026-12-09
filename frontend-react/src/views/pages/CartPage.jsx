@@ -169,7 +169,6 @@ export default function CartPage() {
                                   min={minQty}
                                   max={item.stock || 99}
                                   step={allowsFraction ? '0.01' : '1'}
-                                  readOnly={!allowsFraction}
                                   aria-label={`Cantidad de ${item.nombre}`}
                                   onChange={(e) => updateQuantity(item.id, e.target.value, presCode)}
                                 />
@@ -253,6 +252,11 @@ export default function CartPage() {
                       role="status"
                     >
                       {couponFeedback.message}
+                    </div>
+                  )}
+                  {totals.couponBelowMin && (
+                    <div className="mt-1 small text-warning fw-bold" role="status">
+                      El cupón activo requiere al menos ${Number(totals.couponMinAmount).toFixed(2)} en tu compra.
                     </div>
                   )}
                 </form>
