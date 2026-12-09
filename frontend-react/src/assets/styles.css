@@ -824,13 +824,21 @@ h4 {
 }
 
 .quantity-input {
-  width: 44px;
+  width: 60px;
   height: 40px;
   border: 0;
   text-align: center;
   font-weight: 700;
   font-size: 0.95rem;
   color: var(--navy);
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.quantity-input::-webkit-inner-spin-button,
+.quantity-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .order-summary-card {
