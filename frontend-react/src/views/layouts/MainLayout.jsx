@@ -104,7 +104,7 @@ export function MainLayout({ children }) {
             </Link>
 
             <form
-              className="search-box order-3 order-lg-2 flex-grow-1"
+              className="search-form order-3 order-lg-2 flex-grow-1"
               role="search"
               onSubmit={handleGlobalSearch}
             >
@@ -114,12 +114,11 @@ export function MainLayout({ children }) {
               <input
                 type="search"
                 id="headerSearchInput"
-                className="form-control"
                 placeholder="¿Qué herramienta o material necesitas hoy?"
                 value={headerSearch}
                 onChange={(e) => setHeaderSearch(e.target.value)}
               />
-              <button type="submit" className="btn-search" aria-label="Buscar en catálogo">
+              <button type="submit" aria-label="Buscar en catálogo">
                 <i className="bi bi-search" aria-hidden="true" />
               </button>
             </form>
