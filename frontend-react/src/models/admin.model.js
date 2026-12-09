@@ -13,10 +13,11 @@ export const AdminModel = {
 
   async listEntity(entity) {
     const res = await apiRequest(`/admin/entities/${encodeURIComponent(entity)}`);
+    const payload = res?.data || {};
     return {
-      meta: res.meta,
-      fkOptions: res.fkOptions || {},
-      rows: res.data || [],
+      meta: payload.meta || res?.meta || null,
+      fkOptions: payload.fkOptions || res?.fkOptions || {},
+      rows: Array.isArray(payload.rows) ? payload.rows : Array.isArray(payload) ? payload : [],
     };
   },
 

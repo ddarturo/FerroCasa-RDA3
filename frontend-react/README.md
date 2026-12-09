@@ -153,5 +153,7 @@ npm run build
 
 ## 5. Despliegue en Producción
 
-- **Frontend:** Vercel (`vercel.json` incluido para enrutamiento SPA con React Router). Variable de entorno en Vercel: `VITE_API_URL`.
-- **Backend:** Render (`https://ferrocasa-reto2-api.onrender.com/api`), con `CORS_ORIGIN` configurado incluyendo el dominio `.vercel.app` asignado.
+- **URL de la Aplicación (Frontend React en Vercel):** https://ferrocasa-rda3-frontend-react.vercel.app
+- **API REST (Backend Express + Prisma en Render):** https://ferrocasa-reto2-api.onrender.com/api
+- **Repositorio GitHub:** https://github.com/ddarturo/FerroCasa-RDA3
+- `vercel.json` incluido para enrutamiento SPA con React Router. Variable de entorno en Vercel: `VITE_API_URL`. `CORS_ORIGIN` configurado en Render incluyendo `https://ferrocasa-rda3-frontend-react.vercel.app`.
