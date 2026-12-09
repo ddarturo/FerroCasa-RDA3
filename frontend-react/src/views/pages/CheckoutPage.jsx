@@ -325,7 +325,10 @@ export default function CheckoutPage() {
 
               <div className="mb-3" style={{ maxHeight: '280px', overflowY: 'auto' }}>
                 {items.map((item) => (
-                  <div key={item.id} className="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
+                  <div
+                    key={`${item.id}::${item.presentacionCodigo || 'STD'}`}
+                    className="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom"
+                  >
                     <img
                       src={item.imagen}
                       alt=""

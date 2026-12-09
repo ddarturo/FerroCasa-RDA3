@@ -71,4 +71,38 @@ describe('CartModel (Fracciones, Mínimos, Cupones e IVA 15%)', () => {
     expect(homeTotals.shipping).toBe(5);
     expect(homeTotals.subtotal).toBe(4.5);
   });
+
+  it('mantiene presentaciones distintas del mismo producto por separado y convierte stock según factorConversion', () => {
+    const granelKg = {
+      ...GRANEL_PRODUCT,
+      stock: 80,
+      factorConversion: 1,
+      presentacionCodigo: 'PRP-CON-004',
+      presentacionDescripcion: 'Por Kilogramo (KG)',
+    };
+    const saco25Kg = {
+      ...GRANEL_PRODUCT,
+      stock: 80,
+      precio: 40,
+      permiteFraccion: false,
+      ventaMinima: 1,
+      unmCodigo: 'SACO',
+      factorConversion: 25,
+      presentacionCodigo: 'PRP-CON004-S25',
+      presentacionDescripcion: 'Saco Completo 25 KG',
+    };
+
+    const r1 = CartModel.addItem(granelKg, 0.5);
+    const r2 = CartModel.addItem(saco25Kg, 5); // 80 / 25 = máx 3 sacos
+
+    expect(r1.items).toHaveLength(1);
+    expect(r2.items).toHaveLength(2);
+    expect(r2.capped).toBe(true);
+    expect(r2.quantity).toBe(3);
+
+    CartModel.updateQuantity('CON-004', 2, 'PRP-CON004-S25');
+    const itemsAfterUpdate = CartModel.getItems();
+    expect(itemsAfterUpdate.find((i) => i.presentacionCodigo === 'PRP-CON-004').quantity).toBe(0.5);
+    expect(itemsAfterUpdate.find((i) => i.presentacionCodigo === 'PRP-CON004-S25').quantity).toBe(2);
+  });
 });

@@ -11,6 +11,14 @@ export default function ProductDetailPage() {
     related,
     loading,
     error,
+    presentations,
+    activePresentation,
+    selectedPresCode,
+    handlePresentationChange,
+    activePrice,
+    activeOldPrice,
+    factorConversion,
+    effectiveMaxStock,
     quantity,
     setQuantity,
     qtyError,
@@ -107,12 +115,12 @@ export default function ProductDetailPage() {
 
             <div className="p-3 bg-light rounded-3 mb-4 d-flex flex-wrap align-items-baseline gap-3">
               <span className="display-6 fw-bold text-navy" style={{ fontFamily: 'var(--font-display)' }}>
-                ${Number(product.precio).toFixed(2)}{' '}
+                ${Number(activePrice).toFixed(2)}{' '}
                 <small className="fs-6 text-muted fw-normal">/ {unitLabel}</small>
               </span>
-              {product.precioAnterior && (
+              {activeOldPrice && (
                 <span className="fs-5 text-muted text-decoration-line-through">
-                  ${Number(product.precioAnterior).toFixed(2)}
+                  ${Number(activeOldPrice).toFixed(2)}
                 </span>
               )}
               <span className="badge bg-success-subtle text-success border border-success-subtle">
@@ -124,15 +132,52 @@ export default function ProductDetailPage() {
               {product.descripcion}
             </p>
 
+            {presentations.length > 1 ? (
+              <div className="mb-4 p-3 rounded-3 border bg-white shadow-sm">
+                <label htmlFor="productPresentationSelect" className="form-label fw-bold text-navy small mb-1">
+                  <i className="bi bi-boxes me-1" style={{ color: 'var(--coral)' }} aria-hidden="true" />
+                  Presentación / Forma de Venta:
+                </label>
+                <select
+                  id="productPresentationSelect"
+                  className="form-select"
+                  value={selectedPresCode}
+                  onChange={(e) => handlePresentationChange(e.target.value)}
+                >
+                  {presentations.map((pr) => (
+                    <option key={pr.codigo} value={pr.codigo}>
+                      {pr.descripcion} ({pr.unmCodigo}) — ${Number(pr.precioVenta).toFixed(2)}
+                    </option>
+                  ))}
+                </select>
+                {factorConversion !== 1 && (
+                  <small className="text-muted d-block mt-1">
+                    Equivalencia en bodega: <strong>1 {unitLabel}</strong> ={' '}
+                    <strong>{factorConversion} {product.unmCodigo}</strong> (código{' '}
+                    <code>{activePresentation?.codigo}</code>).
+                  </small>
+                )}
+              </div>
+            ) : (
+              activePresentation && (
+                <p className="small text-muted mb-3">
+                  Presentación activa: <strong>{activePresentation.descripcion}</strong> (
+                  <code>{activePresentation.codigo}</code>)
+                </p>
+              )
+            )}
+
             <div className="mb-3">
               <div
-                className={`d-flex align-items-center gap-2 ${product.stock > 0 ? 'text-success' : 'text-danger'} fw-bold`}
+                className={`d-flex align-items-center gap-2 ${effectiveMaxStock > 0 ? 'text-success' : 'text-danger'} fw-bold`}
               >
                 <i className="bi bi-box-seam-fill fs-5" aria-hidden="true" />
                 <span>
-                  {product.stock > 0
-                    ? `En stock: ${product.stock} ${unitLabel} disponibles`
-                    : 'Temporalmente agotado'}
+                  {effectiveMaxStock > 0
+                    ? `En stock: ${effectiveMaxStock} ${unitLabel} disponibles${
+                        factorConversion !== 1 ? ` (${product.stock} ${product.unmCodigo} en bodega)` : ''
+                      }`
+                    : `Stock insuficiente para esta presentación (${product.stock} ${product.unmCodigo} en bodega)`}
                 </span>
               </div>
 
@@ -179,7 +224,7 @@ export default function ProductDetailPage() {
                     className="quantity-input"
                     value={quantity}
                     min={minQty}
-                    max={Math.max(minQty, product.stock)}
+                    max={Math.max(minQty, effectiveMaxStock)}
                     step={allowsFraction ? '0.01' : '1'}
                     readOnly={!allowsFraction}
                     onChange={(e) => setQuantity(e.target.value)}
@@ -206,7 +251,7 @@ export default function ProductDetailPage() {
                 <button
                   type="button"
                   className="btn btn-coral btn-lg w-100"
-                  disabled={product.stock <= 0}
+                  disabled={effectiveMaxStock <= 0}
                   onClick={handleAddToCart}
                 >
                   <i className="bi bi-cart-plus-fill me-2 fs-5" aria-hidden="true" /> Añadir al Carrito
@@ -214,7 +259,7 @@ export default function ProductDetailPage() {
                 <button
                   type="button"
                   className="btn btn-navy w-100"
-                  disabled={product.stock <= 0}
+                  disabled={effectiveMaxStock <= 0}
                   onClick={handleBuyNow}
                 >
                   Comprar Ahora

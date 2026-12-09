@@ -30,8 +30,8 @@ export function CartProvider({ children }) {
   );
 
   const updateQuantity = useCallback(
-    (productId, nextQty) => {
-      const res = CartModel.updateQuantity(productId, nextQty);
+    (productId, nextQty, presentacionCodigo = null) => {
+      const res = CartModel.updateQuantity(productId, nextQty, presentacionCodigo);
       setItems([...res.items]);
       if (res.belowMin && showToast) {
         showToast(`La compra mínima para este producto es ${res.minQty}.`, 'warning');
@@ -42,8 +42,8 @@ export function CartProvider({ children }) {
   );
 
   const removeItem = useCallback(
-    (productId) => {
-      const res = CartModel.removeItem(productId);
+    (productId, presentacionCodigo = null) => {
+      const res = CartModel.removeItem(productId, presentacionCodigo);
       setItems([...res.items]);
       if (res.removed && showToast) {
         showToast(`"${res.removed.nombre}" eliminado del carrito.`);

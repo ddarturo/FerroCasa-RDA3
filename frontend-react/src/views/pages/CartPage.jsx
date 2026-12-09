@@ -106,8 +106,9 @@ export default function CartPage() {
                         const minQty = Number(item.ventaMinima || (allowsFraction ? 0.25 : 1));
                         const stepQty = allowsFraction ? (minQty < 1 ? minQty : 0.25) : 1;
                         const unitLabel = item.unmCodigo || 'UND';
+                        const presCode = item.presentacionCodigo || null;
                         return (
-                          <tr key={item.id}>
+                          <tr key={`${item.id}::${presCode || 'STD'}`}>
                             <td>
                               <div className="cart-item-info">
                                 <img src={item.imagen} alt="" className="cart-item-img" />
@@ -121,6 +122,13 @@ export default function CartPage() {
                                       {item.nombre}
                                     </Link>
                                   </h3>
+                                  {item.presentacionDescripcion && (
+                                    <div>
+                                      <small className="text-muted">
+                                        {item.presentacionDescripcion}
+                                      </small>
+                                    </div>
+                                  )}
                                   <small className="text-success">
                                     Stock máx: {item.stock} {unitLabel}
                                   </small>
@@ -147,7 +155,8 @@ export default function CartPage() {
                                   onClick={() =>
                                     updateQuantity(
                                       item.id,
-                                      Number((Number(item.quantity) - stepQty).toFixed(4))
+                                      Number((Number(item.quantity) - stepQty).toFixed(4)),
+                                      presCode
                                     )
                                   }
                                 >
@@ -162,7 +171,7 @@ export default function CartPage() {
                                   step={allowsFraction ? '0.01' : '1'}
                                   readOnly={!allowsFraction}
                                   aria-label={`Cantidad de ${item.nombre}`}
-                                  onChange={(e) => updateQuantity(item.id, e.target.value)}
+                                  onChange={(e) => updateQuantity(item.id, e.target.value, presCode)}
                                 />
                                 <button
                                   type="button"
@@ -171,7 +180,8 @@ export default function CartPage() {
                                   onClick={() =>
                                     updateQuantity(
                                       item.id,
-                                      Number((Number(item.quantity) + stepQty).toFixed(4))
+                                      Number((Number(item.quantity) + stepQty).toFixed(4)),
+                                      presCode
                                     )
                                   }
                                 >
@@ -187,7 +197,7 @@ export default function CartPage() {
                                 type="button"
                                 className="btn btn-link text-danger p-1"
                                 aria-label={`Eliminar ${item.nombre}`}
-                                onClick={() => removeItem(item.id)}
+                                onClick={() => removeItem(item.id, presCode)}
                               >
                                 <i className="bi bi-trash fs-5" aria-hidden="true" />
                               </button>
